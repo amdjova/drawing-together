@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coret Bareng</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Beranda: buat atau gabung ruang -->
+<main id="home" class="home">
+  <h1>Coret Bareng</h1>
+  <p>Gambar di satu kanvas yang sama dengan temanmu, langsung dari browser.</p>
+  <div class="panel">
+    <label for="name">Namamu</label>
+    <input id="name" maxlength="16" placeholder="Tamu" autocomplete="off">
+    <button id="btnNew" class="main">Buat ruang baru</button>
+    <label for="code">Atau masukkan kode ruang</label>
+    <div class="line"><input id="code" class="code" maxlength="5" placeholder="K7M2P" autocomplete="off"><button id="btnJoin">Gabung</button></div>
+    <p id="err" class="err" role="alert"></p>
+  </div>
+</main>
+
+<!-- Ruang gambar -->
+<main id="room" class="room" hidden>
+  <header class="top">
+    <button id="chip" class="chip" title="Salin tautan ruang"><span id="roomCode">-----</span></button>
+    <span id="players" class="players"></span>
+    <span class="grow"></span>
+    <button id="btnSave">Simpan gambar</button>
+    <button id="btnLeave">Keluar</button>
+  </header>
+  <section class="tools">
+    <div id="toolBtns" class="grp">
+      <button data-tool="pensil" class="on">Pensil</button>
+      <button data-tool="kuas">Kuas</button>
+      <button data-tool="spidol">Spidol</button>
+      <button data-tool="penghapus">Penghapus</button>
+      <button data-tool="isi">Isi warna</button>
+    </div>
+    <div id="palette" class="grp"></div>
+    <input id="custom" type="color" value="#1d1d1b" title="Warna lain">
+    <label class="size">Tebal <input id="size" type="range" min="1" max="30" value="6"></label>
+    <button id="btnUndo">Urungkan</button>
+    <button id="btnClear">Hapus semua</button>
+  </section>
+  <div class="paper"><canvas id="cv" width="1200" height="750"></canvas><div id="cursors"></div></div>
+  <section class="test">
+    <button id="btnLat">Uji latensi (30x)</button>
+    <button id="btnHash">Cek konsistensi kanvas</button>
+    <pre id="log" aria-live="polite">Hasil pengujian muncul di sini.</pre>
+  </section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
