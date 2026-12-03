@@ -7,17 +7,43 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Kumpulan ikon (dipakai lewat <use href="#i-...">). Ganti path-nya jika ingin ikon lain. -->
+<!-- Kumpulan gambar (dipakai lewat <use href="#...">). Ubah path-nya jika ingin gambar lain.
+     Bagian berwarna memakai var(--c): abu-abu kebiruan saat tidak dipilih, warna aktif saat dipilih. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- ikon kecil -->
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="8"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></symbol>
-  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
-  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4L11 13"/><path d="M9.5 11.5l3 3c0 3-2.5 5.5-7 5.5 1-1.5 1-2.5 1-3.5 0-2 1.5-5 3-5z"/></symbol>
-  <symbol id="i-marker" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><rect x="9" y="2" width="6" height="11" rx="1"/><path d="M9 13h6l-1 4h-4z"/><path d="M11 17v4h2v-4"/></g></symbol>
-  <symbol id="i-eraser" viewBox="0 0 24 24"><g transform="rotate(-45 12 11)"><rect x="4" y="7" width="16" height="8" rx="1.5"/><path d="M11 7v8"/></g><path d="M12 21h8"/></symbol>
-  <symbol id="i-fill" viewBox="0 0 24 24"><path d="M4 13l8-8 7 7-8 8z"/><path d="M12 5V3"/><path d="M20.5 15c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4.5 4v16" stroke-width="1.5"/><path d="M9.5 4v16" stroke-width="2.5"/><path d="M15 4v16" stroke-width="3.5"/><path d="M21 4v16" stroke-width="5"/></symbol>
+  <!-- alat gambar (tegak, ujung di atas) -->
+  <symbol id="t-pensil" viewBox="0 0 44 110">
+    <path d="M13 110V44l6.5-30h5L31 44v66z" fill="#fff" stroke="#cfcde3" stroke-width="1.2"/>
+    <path d="M19.5 14L22 3l2.5 11z" style="fill:var(--c)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>
+    <rect x="13" y="50" width="18" height="5" style="fill:var(--c)"/>
+  </symbol>
+  <symbol id="t-kuas" viewBox="0 0 44 110">
+    <path d="M22 2c5 9 7 19 5 31H17c-2-12 0-22 5-31z" style="fill:var(--c)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>
+    <rect x="16" y="33" width="12" height="16" rx="1" fill="#c9ccd9"/>
+    <path d="M16 41h12" stroke="#fff" stroke-width="1"/>
+    <path d="M17 49h10l2 61H15z" fill="#fff" stroke="#cfcde3" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="t-spidol" viewBox="0 0 44 110">
+    <path d="M9 110V44l3-22h20l3 22v66z" fill="#fff" stroke="#cfcde3" stroke-width="1.2"/>
+    <path d="M14 22L17 6l11 2 2 14z" style="fill:var(--c)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>
+    <rect x="9" y="50" width="26" height="5" style="fill:var(--c)"/>
+  </symbol>
+  <symbol id="t-penghapus" viewBox="0 0 44 110">
+    <rect x="6" y="26" width="32" height="90" rx="5" fill="#ff7b93"/>
+    <path d="M6 31a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v22H6z" fill="#ffa3b4"/>
+    <rect x="6" y="53" width="32" height="2" fill="#fff" opacity=".75"/>
+  </symbol>
+  <symbol id="t-isi" viewBox="0 0 44 110">
+    <path d="M9 52h26l-3 58H12z" fill="#fff" stroke="#cfcde3" stroke-width="1.2"/>
+    <ellipse cx="22" cy="52" rx="13" ry="4.5" style="fill:var(--c)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>
+    <path d="M9 52c0-15 26-15 26 0" fill="none" stroke="#9a98b8" stroke-width="2"/>
+    <path d="M36 8c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z" style="fill:var(--c)" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>
+  </symbol>
 </svg>
 
 <!-- Beranda: buat atau gabung ruang -->
@@ -43,49 +69,49 @@
     <button id="btnSave" title="Simpan gambar" aria-label="Simpan gambar"><svg class="ic"><use href="#i-save"/></svg></button>
     <button id="btnLeave" title="Keluar dari ruang" aria-label="Keluar dari ruang"><svg class="ic"><use href="#i-exit"/></svg></button>
   </header>
-  <section class="tools">
-    <div id="toolBtns" class="grp">
-      <button data-tool="pensil" class="on" title="Pensil" aria-label="Pensil"><svg class="ic"><use href="#i-pencil"/></svg></button>
-      <button data-tool="kuas" title="Kuas" aria-label="Kuas"><svg class="ic"><use href="#i-brush"/></svg></button>
-      <button data-tool="spidol" title="Spidol" aria-label="Spidol"><svg class="ic"><use href="#i-marker"/></svg></button>
-      <button data-tool="penghapus" title="Penghapus" aria-label="Penghapus"><svg class="ic"><use href="#i-eraser"/></svg></button>
-      <button data-tool="isi" title="Isi warna" aria-label="Isi warna"><svg class="ic"><use href="#i-fill"/></svg></button>
-    </div>
-    <div id="palette" class="grp"></div>
-    <input id="custom" type="color" value="#1d1d1b" title="Warna lain" aria-label="Warna lain">
-    <div class="size">
-      <span>Tebal</span>
-      <input id="size" type="range" min="1" max="30" value="6" aria-label="Ketebalan garis">
-      <output id="sizeNum" for="size">6</output>
-      <!-- Pratinjau lingkaran: muncul saat ketebalan diatur, diameternya = tebal garis asli di layar -->
-      <div id="pv" class="pv" aria-hidden="true"><i id="pvDot"></i><b id="pvNum">6</b></div>
-    </div>
-    <button id="btnUndo" title="Urungkan" aria-label="Urungkan"><svg class="ic"><use href="#i-undo"/></svg></button>
-    <button id="btnClear" title="Hapus semua" aria-label="Hapus semua"><svg class="ic"><use href="#i-trash"/></svg><span class="lbl" id="clearLbl"></span></button>
-  </section>
+
   <div class="paper"><canvas id="cv" width="1200" height="750"></canvas><div id="cursors"></div></div>
+
+  <!-- Dok alat di bagian bawah -->
+  <section class="dock" aria-label="Alat gambar">
+    <div id="toolBtns" class="tb">
+      <button class="tool on" data-tool="pensil" title="Pensil" aria-label="Pensil"><svg viewBox="0 0 44 110"><use href="#t-pensil"/></svg></button>
+      <button class="tool" data-tool="kuas" title="Kuas" aria-label="Kuas"><svg viewBox="0 0 44 110"><use href="#t-kuas"/></svg></button>
+      <button class="tool" data-tool="spidol" title="Spidol" aria-label="Spidol"><svg viewBox="0 0 44 110"><use href="#t-spidol"/></svg></button>
+      <button class="tool" data-tool="penghapus" title="Penghapus" aria-label="Penghapus"><svg viewBox="0 0 44 110"><use href="#t-penghapus"/></svg></button>
+      <button class="tool" data-tool="isi" title="Isi warna" aria-label="Isi warna"><svg viewBox="0 0 44 110"><use href="#t-isi"/></svg></button>
+    </div>
+
+    <div class="pw">
+      <button id="btnColor" class="circ" title="Pilih warna" aria-label="Pilih warna"></button>
+      <div id="popColor" class="pop" hidden>
+        <div id="palette"></div>
+        <label class="more">Warna lain <input id="custom" type="color" value="#1d1d1b" aria-label="Warna lain"></label>
+      </div>
+    </div>
+
+    <div class="pw">
+      <button id="btnSize" class="ibtn" title="Atur ketebalan" aria-label="Atur ketebalan"><svg class="ic"><use href="#i-bars"/></svg></button>
+      <div id="popSize" class="pop" hidden>
+        <div class="pvbox"><i id="pvDot"></i></div>
+        <div class="srow">
+          <input id="size" type="range" min="1" max="30" value="6" aria-label="Ketebalan garis">
+          <output id="sizeNum" for="size">6</output>
+        </div>
+      </div>
+    </div>
+
+    <button id="btnUndo" class="ibtn" title="Urungkan" aria-label="Urungkan"><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button id="btnClear" class="ibtn" title="Hapus semua" aria-label="Hapus semua"><svg class="ic"><use href="#i-trash"/></svg><span class="lbl" id="clearLbl"></span></button>
+  </section>
+
   <section class="test">
     <button id="btnLat">Uji latensi (30x)</button>
     <button id="btnHash">Cek konsistensi kanvas</button>
     <pre id="log" aria-live="polite">Hasil pengujian muncul di sini.</pre>
   </section>
 </main>
-
-<!-- Modal konfirmasi -->
-<div id="confirmModal" class="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-icon" id="confirmIcon">!</div>
-    <h2 id="confirmTitle">Konfirmasi</h2>
-    <p id="confirmMessage"></p>
-    <div class="modal-actions">
-      <button id="btnConfirmCancel" type="button">Batal</button>
-      <button id="btnConfirmOk" type="button" class="danger">Ya, lanjutkan</button>
-    </div>
-  </div>
-</div>
-
 <script src="/socket.io/socket.io.js"></script>
 <script src="app.js"></script>
-
 </body>
 </html>

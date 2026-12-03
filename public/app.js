@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const socket = io();
 const cv = $('cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
 
-const PALETTE = ['#1d1d1b', '#e03131', '#f08c00', '#fcc419', '#2f9e44', '#1971c2', '#7048e8', '#d6336c', '#8d6e63', '#868e96', '#ffffff'];
+const PALETTE = ['#e8222d', '#1d1d1b', '#f08c00', '#fcc419', '#2f9e44', '#1971c2', '#7048e8', '#d6336c', '#8d6e63', '#868e96', '#ffffff'];
 // Gaya tiap alat: bentuk ujung, pengali ketebalan, tingkat blur
 const STYLE = {
   pensil:    { cap: 'round',  k: 0.5, blur: 0 },
@@ -104,14 +104,18 @@ cv.addEventListener('pointercancel', endStroke);
 /* ================= Toolbar ================= */
 function setTool(t) {
   tool = t;
-  document.querySelectorAll('#toolBtns button').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+  document.querySelectorAll('#toolBtns .tool').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   socket.emit('change_tool', { tool: t });
+  updatePreview();
 }
-document.querySelectorAll('#toolBtns button').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+document.querySelectorAll('#toolBtns .tool').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+
 function setColor(c, btn) {
   color = c;
+  document.documentElement.style.setProperty('--cur', c); // ujung alat + lingkaran warna ikut berubah
   document.querySelectorAll('#palette button').forEach((x) => x.classList.toggle('on', x === btn));
   if (tool === 'penghapus') setTool('pensil');
+  updatePreview();
 }
 PALETTE.forEach((c, i) => {
   const b = document.createElement('button');
@@ -121,49 +125,36 @@ PALETTE.forEach((c, i) => {
   $('palette').appendChild(b);
 });
 $('custom').oninput = (e) => setColor(e.target.value, null);
-$('size').oninput = (e) => (size = +e.target.value);
+
+// Panel pop-up (warna / ketebalan)
+const pops = { color: [$('btnColor'), $('popColor')], size: [$('btnSize'), $('popSize')] };
+function togglePop(name) {
+  Object.keys(pops).forEach((k) => { const [b, p] = pops[k], open = k === name && p.hidden; p.hidden = !open; b.setAttribute('aria-expanded', open); });
+  updatePreview();
+}
+$('btnColor').onclick = () => togglePop('color');
+$('btnSize').onclick = () => togglePop('size');
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pop, #btnColor, #btnSize')) togglePop(null); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') togglePop(null); });
+
+// Pratinjau lingkaran: diameter = tebal garis sebenarnya (sesuai alat aktif) dalam piksel layar
+function updatePreview() {
+  if ($('popSize').hidden) return;
+  const k = tool === 'isi' ? 1 : STYLE[tool].k, scale = cv.getBoundingClientRect().width / cv.width || 1;
+  const d = Math.min(96, Math.max(2, size * k * scale)), dot = $('pvDot');
+  dot.style.width = dot.style.height = d + 'px';
+  dot.style.background = tool === 'penghapus' ? '#ffffff' : color;
+}
+$('size').oninput = (e) => { size = +e.target.value; $('sizeNum').textContent = size; updatePreview(); };
 $('btnUndo').onclick = () => socket.emit('undo');
-/* ================= Konfirmasi aksi ================= */
-let confirmAction = null;
-const modal = $('confirmModal');
-
-function showConfirm(title, message, action, icon = '!') {
-  $('confirmTitle').textContent = title;
-  $('confirmMessage').textContent = message;
-  $('confirmIcon').textContent = icon;
-  confirmAction = action;
-  modal.hidden = false;
-  $('btnConfirmOk').focus();
-}
-
-function closeConfirm() {
-  confirmAction = null;
-  modal.hidden = true;
-}
-
-$('btnConfirmCancel').onclick = closeConfirm;
-$('btnConfirmOk').onclick = () => {
-  const action = confirmAction;
-  closeConfirm();
-  if (action) action();
-};
-
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) closeConfirm();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (modal.hidden) return;
-  if (e.key === 'Escape') closeConfirm();
-});
-
-$('btnClear').onclick = () => {
-  showConfirm(
-    'Hapus semua gambar?',
-    'Semua gambar di kanvas akan dihapus untuk semua pemain di ruang ini. Tindakan ini tidak dapat dibatalkan.',
-    () => socket.emit('clear_canvas'),
-    '!'
-  );
+let armed = false;
+$('btnClear').onclick = function () {
+  if (!armed) {
+    armed = true; this.classList.add('warn'); $('clearLbl').textContent = 'Yakin?';
+    setTimeout(() => { armed = false; this.classList.remove('warn'); $('clearLbl').textContent = ''; }, 2500);
+    return;
+  }
+  armed = false; this.classList.remove('warn'); $('clearLbl').textContent = ''; socket.emit('clear_canvas');
 };
 $('btnSave').onclick = () => cv.toBlob((b) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'gambar-' + code + '.png'; a.click();
@@ -181,19 +172,10 @@ function enter(res) {
 $('btnNew').onclick = () => socket.emit('create_room', { name: $('name').value }, enter);
 $('btnJoin').onclick = () => socket.emit('join_room', { code: $('code').value, name: $('name').value }, enter);
 $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnJoin').click(); });
-function leaveRoom() {
+$('btnLeave').onclick = () => {
   socket.emit('leave_room');
   me = null; ops = []; players = []; cur = null;
   $('cursors').innerHTML = ''; $('room').hidden = true; $('home').hidden = false;
-}
-
-$('btnLeave').onclick = () => {
-  showConfirm(
-    'Keluar dari ruang?',
-    'Kamu akan keluar dari ruang gambar ini. Kamu bisa bergabung lagi menggunakan kode ruang.',
-    leaveRoom,
-    '↪'
-  );
 };
 $('chip').onclick = () => {
   const url = location.origin + location.pathname + '?room=' + code;
