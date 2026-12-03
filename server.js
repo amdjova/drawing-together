@@ -11,6 +11,9 @@ const CANVAS_W = 1200, CANVAS_H = 750;
 const MAX_OPS = 3000;                                            // batas riwayat goresan per ruang
 const PALETTE = ['#e03131', '#1971c2', '#2f9e44', '#f08c00', '#7048e8', '#d6336c', '#0c8599', '#8d6e63'];
 const TOOLS = ['pensil', 'kuas', 'spidol', 'penghapus', 'isi'];
+const SHAPES = ['kotak', 'kotakbulat', 'elips', 'segitiga', 'belahketupat', 'pentagon', 'segienam', 'bintang', 'hati'];
+const LINES = ['lurus', 'panah', 'dua', 'putus', 'titik'];
+const FONTS = ['sans', 'serif', 'mono', 'tulis'];
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const app = express();
@@ -107,10 +110,30 @@ io.on('connection', (socket) => {
     socket.to(r.code).emit('fill', op);
   });
 
-  socket.on('change_tool', (d) => {
-    const r = R(); if (!r || !d || !TOOLS.includes(d.tool)) return;
-    r.players.get(socket.id).tool = d.tool;
+  socket.on('change_tool', (d) => {    // hanya untuk label alat di daftar pemain
+    const r = R(); if (!r || !d) return;
+    r.players.get(socket.id).tool = String(d.tool || '').slice(0, 16);
     io.to(r.code).emit('players', list(r));
+  });
+
+  // bentuk, garis, dan teks dikirim utuh saat selesai dibuat
+  socket.on('add_op', (d) => {
+    const r = R(); if (!r || !d) return;
+    const base = { id: String(d.id).slice(0, 40), pid: socket.id, color: hex(d.color), size: num(d.size, 1, 200) };
+    let op;
+    if (d.type === 'shape') {
+      op = { ...base, type: 'shape', kind: SHAPES.includes(d.kind) ? d.kind : 'kotak', fill: !!d.fill,
+        x1: num(d.x1, 0, CANVAS_W), y1: num(d.y1, 0, CANVAS_H), x2: num(d.x2, 0, CANVAS_W), y2: num(d.y2, 0, CANVAS_H) };
+    } else if (d.type === 'line') {
+      op = { ...base, type: 'line', kind: LINES.includes(d.kind) ? d.kind : 'lurus',
+        x1: num(d.x1, 0, CANVAS_W), y1: num(d.y1, 0, CANVAS_H), x2: num(d.x2, 0, CANVAS_W), y2: num(d.y2, 0, CANVAS_H) };
+    } else if (d.type === 'text') {
+      const text = String(d.text || '').slice(0, 120); if (!text) return;
+      op = { ...base, type: 'text', text, x: num(d.x, 0, CANVAS_W), y: num(d.y, 0, CANVAS_H),
+        font: FONTS.includes(d.font) ? d.font : 'sans', bold: !!d.bold };
+    } else return;
+    pushOp(r, op);
+    socket.to(r.code).emit('add_op', op);
   });
 
   socket.on('undo', () => {            // membatalkan goresan terakhir milik pemain ini
