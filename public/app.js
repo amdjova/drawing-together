@@ -123,10 +123,47 @@ PALETTE.forEach((c, i) => {
 $('custom').oninput = (e) => setColor(e.target.value, null);
 $('size').oninput = (e) => (size = +e.target.value);
 $('btnUndo').onclick = () => socket.emit('undo');
-let armed = false;
-$('btnClear').onclick = function () {
-  if (!armed) { armed = true; this.textContent = 'Yakin? Tekan lagi'; setTimeout(() => { armed = false; this.textContent = 'Hapus semua'; }, 2500); return; }
-  armed = false; this.textContent = 'Hapus semua'; socket.emit('clear_canvas');
+/* ================= Konfirmasi aksi ================= */
+let confirmAction = null;
+const modal = $('confirmModal');
+
+function showConfirm(title, message, action, icon = '!') {
+  $('confirmTitle').textContent = title;
+  $('confirmMessage').textContent = message;
+  $('confirmIcon').textContent = icon;
+  confirmAction = action;
+  modal.hidden = false;
+  $('btnConfirmOk').focus();
+}
+
+function closeConfirm() {
+  confirmAction = null;
+  modal.hidden = true;
+}
+
+$('btnConfirmCancel').onclick = closeConfirm;
+$('btnConfirmOk').onclick = () => {
+  const action = confirmAction;
+  closeConfirm();
+  if (action) action();
+};
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeConfirm();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (modal.hidden) return;
+  if (e.key === 'Escape') closeConfirm();
+});
+
+$('btnClear').onclick = () => {
+  showConfirm(
+    'Hapus semua gambar?',
+    'Semua gambar di kanvas akan dihapus untuk semua pemain di ruang ini. Tindakan ini tidak dapat dibatalkan.',
+    () => socket.emit('clear_canvas'),
+    '!'
+  );
 };
 $('btnSave').onclick = () => cv.toBlob((b) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'gambar-' + code + '.png'; a.click();
@@ -144,10 +181,19 @@ function enter(res) {
 $('btnNew').onclick = () => socket.emit('create_room', { name: $('name').value }, enter);
 $('btnJoin').onclick = () => socket.emit('join_room', { code: $('code').value, name: $('name').value }, enter);
 $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnJoin').click(); });
-$('btnLeave').onclick = () => {
+function leaveRoom() {
   socket.emit('leave_room');
   me = null; ops = []; players = []; cur = null;
   $('cursors').innerHTML = ''; $('room').hidden = true; $('home').hidden = false;
+}
+
+$('btnLeave').onclick = () => {
+  showConfirm(
+    'Keluar dari ruang?',
+    'Kamu akan keluar dari ruang gambar ini. Kamu bisa bergabung lagi menggunakan kode ruang.',
+    leaveRoom,
+    '↪'
+  );
 };
 $('chip').onclick = () => {
   const url = location.origin + location.pathname + '?room=' + code;

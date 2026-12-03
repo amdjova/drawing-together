@@ -53,3 +53,16 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none
 .pv.show{opacity:1}
 .pv i{display:block;border-radius:50%;border:1px solid var(--line)}
 .pv b{position:absolute;right:8px;bottom:4px;font-size:12px}
+
+
+/* Modal konfirmasi */
+.modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(28,27,51,.48)}
+.modal[hidden]{display:none!important}
+.modal-box{width:min(400px,100%);background:#fff;border:2px solid var(--line);border-radius:16px;padding:24px;box-shadow:8px 8px 0 var(--line);text-align:center}
+.modal-icon{width:46px;height:46px;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--line);border-radius:50%;background:var(--sun);font-size:24px;font-weight:900}
+.modal-box h2{margin:0 0 8px;font-size:24px}
+.modal-box p{margin:0;color:var(--mute);line-height:1.5}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.modal-actions button{min-width:90px}
+.modal-actions .danger{background:#c92a2a;color:#fff;border-color:#c92a2a}
+.modal-actions .danger:hover{background:#a91f1f}

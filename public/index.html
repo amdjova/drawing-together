@@ -72,5 +72,19 @@
 </main>
 <script src="/socket.io/socket.io.js"></script>
 <script src="app.js"></script>
+
+
+<!-- Modal konfirmasi -->
+<div id="confirmModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-icon" id="confirmIcon">!</div>
+    <h2 id="confirmTitle">Konfirmasi</h2>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button id="btnConfirmCancel" type="button">Batal</button>
+      <button id="btnConfirmOk" type="button" class="danger">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
