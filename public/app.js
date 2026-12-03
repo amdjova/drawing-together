@@ -233,7 +233,7 @@ function setCat(c) {
   const again = c === cat && !fly.hidden;           // klik kategori yang sama = tutup panel
   cat = c;
   side.querySelectorAll('.si').forEach((b) => { const on = b.dataset.cat === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  document.querySelectorAll('.panel').forEach((p) => (p.hidden = p.dataset.panel !== c));
+  document.querySelectorAll('.fpanel').forEach((p) => (p.hidden = p.dataset.panel !== c));
   fly.hidden = again; closePops();
   const btn = side.querySelector('.si.on');
   fly.style.top = Math.max(0, side.offsetTop + btn.offsetTop - 8) + 'px';

@@ -19,7 +19,7 @@ const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { etag: false, lastModified: false, setHeaders: (res) => res.setHeader('Cache-Control', 'no-store') })); // tanpa cache agar perubahan file langsung terlihat
 
 // rooms: kode -> { code, maxPlayers, players: Map(id -> {id,name,color,tool}), ops: [] }
 const rooms = new Map();

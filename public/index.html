@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corat-Coret</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <!-- Gambar yang dipakai ulang lewat <use href="#...">. Bagian berwarna memakai var(--c). -->
@@ -89,7 +89,7 @@
 
     <!-- Panel pilihan yang muncul di samping bilah -->
     <aside id="fly" class="fly" aria-label="Pilihan alat">
-      <div class="panel" data-panel="draw">
+      <div class="fpanel" data-panel="draw">
         <div id="toolBtns" class="tl">
           <button class="tool on" data-tool="pensil" title="Pensil" aria-label="Pensil"><svg viewBox="0 0 44 110"><use href="#t-pensil"/></svg></button>
           <button class="tool" data-tool="kuas" title="Kuas" aria-label="Kuas"><svg viewBox="0 0 44 110"><use href="#t-kuas"/></svg></button>
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <div class="panel" data-panel="shape" hidden>
+      <div class="fpanel" data-panel="shape" hidden>
         <div id="shapeGrid" class="grid2"></div>
         <div id="fillRow" class="grid2">
           <button class="ib on" data-fill="0" title="Hanya garis tepi" aria-label="Hanya garis tepi"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none"/></svg></button>
@@ -107,9 +107,9 @@
         </div>
       </div>
 
-      <div class="panel" data-panel="line" hidden><div id="lineList" class="ll"></div></div>
+      <div class="fpanel" data-panel="line" hidden><div id="lineList" class="ll"></div></div>
 
-      <div class="panel" data-panel="text" hidden>
+      <div class="fpanel" data-panel="text" hidden>
         <div id="fontGrid" class="grid2">
           <button class="ib on" data-font="sans" title="Sans-serif" aria-label="Sans-serif" style="font-family:system-ui,sans-serif">Aa</button>
           <button class="ib" data-font="serif" title="Serif" aria-label="Serif" style="font-family:Georgia,serif">Aa</button>
@@ -152,6 +152,6 @@
   </section>
 </main>
 <script src="/socket.io/socket.io.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
