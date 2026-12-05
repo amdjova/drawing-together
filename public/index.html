@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corat-Coret</title>
-<link rel="stylesheet" href="style.css?v=3">
+<script>try{var t=localStorage.getItem("cc_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <!-- Gambar yang dipakai ulang lewat <use href="#...">. Bagian berwarna memakai var(--c). -->
@@ -14,6 +15,8 @@
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
   <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4.5 4v16" stroke-width="1.5"/><path d="M9.5 4v16" stroke-width="2.5"/><path d="M15 4v16" stroke-width="3.5"/><path d="M21 4v16" stroke-width="5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3l1.5 2.5 2.9-.6.6 2.9L19.5 9l-1 2.8 1 2.8-2.5 1.5-.6 2.9-2.9-.6L12 21l-1.5-2.5-2.9.6-.6-2.9L4.5 15l1-2.8-1-2.8L7 7.9l.6-2.9 2.9.6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <!-- alat gambar (digambar tegak; CSS memutarnya agar menghadap kanan) -->
   <symbol id="t-pensil" viewBox="0 0 44 110">
     <path d="M13 110V44l6.5-30h5L31 44v66z" fill="#fff" stroke="#cfcde3" stroke-width="1.2"/>
@@ -67,17 +70,18 @@
     <button id="btnUndo" title="Urungkan" aria-label="Urungkan"><svg class="ic"><use href="#i-undo"/></svg></button>
     <button id="btnClear" title="Hapus semua" aria-label="Hapus semua"><svg class="ic"><use href="#i-trash"/></svg><span class="lbl" id="clearLbl"></span></button>
     <button id="btnSave" title="Simpan gambar" aria-label="Simpan gambar"><svg class="ic"><use href="#i-save"/></svg></button>
+    <button id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><svg class="ic"><use href="#i-gear"/></svg></button>
     <button id="btnLeave" title="Keluar dari ruang" aria-label="Keluar dari ruang"><svg class="ic"><use href="#i-exit"/></svg></button>
   </header>
 
   <div class="stage">
-    <!-- Bilah kategori (kiri) -->
+    <!-- Bilah kategori (kiri). Awalnya tidak ada yang aktif: tekan salah satu untuk mulai. -->
     <nav id="side" class="side" aria-label="Kategori alat">
-      <button class="si on" data-cat="draw" title="Gambar" aria-label="Gambar">
+      <button class="si" data-cat="draw" title="Gambar" aria-label="Gambar">
         <svg viewBox="0 0 24 24"><g class="pen"><path d="M4.5 16.5L15.5 5.5l3.5 3.5L8 20l-4.2.9z" fill="#ff4d5e"/><path d="M14 7l3.5 3.5" stroke="#fff" stroke-width="1.4"/></g><path d="M3 22c1.5-1.8 2.5.8 4 0" fill="none" stroke="#ff4d5e" stroke-width="1.4" stroke-linecap="round"/></svg>
       </button>
       <button class="si" data-cat="shape" title="Bentuk" aria-label="Bentuk">
-        <svg viewBox="0 0 24 24"><circle class="s1" cx="9" cy="9" r="6" fill="#6b6b78"/><rect class="s2" x="11" y="11" width="10" height="10" rx="2" fill="#1c1b33"/></svg>
+        <svg viewBox="0 0 24 24"><circle class="s1" cx="9" cy="9" r="6" fill="#6b6b78"/><rect class="s2" x="11" y="11" width="10" height="10" rx="2" style="fill:var(--ink)"/></svg>
       </button>
       <button class="si" data-cat="line" title="Garis" aria-label="Garis">
         <svg viewBox="0 0 24 24"><path class="ln" d="M5 19L19 5" pathLength="1" fill="none" stroke="#1a73f0" stroke-width="2.8" stroke-linecap="round"/></svg>
@@ -87,9 +91,9 @@
       </button>
     </nav>
 
-    <!-- Panel pilihan yang muncul di samping bilah -->
-    <aside id="fly" class="fly" aria-label="Pilihan alat">
-      <div class="fpanel" data-panel="draw">
+    <!-- Panel pilihan: muncul setelah kategori ditekan -->
+    <aside id="fly" class="fly" aria-label="Pilihan alat" hidden>
+      <div class="fpanel" data-panel="draw" hidden>
         <div id="toolBtns" class="tl">
           <button class="tool on" data-tool="pensil" title="Pensil" aria-label="Pensil"><svg viewBox="0 0 44 110"><use href="#t-pensil"/></svg></button>
           <button class="tool" data-tool="kuas" title="Kuas" aria-label="Kuas"><svg viewBox="0 0 44 110"><use href="#t-kuas"/></svg></button>
@@ -117,6 +121,7 @@
           <button class="ib" data-font="tulis" title="Tulisan tangan" aria-label="Tulisan tangan" style="font-family:'Comic Sans MS','Segoe Print',cursive">Aa</button>
         </div>
         <button id="btnBold" class="ib bold" title="Tebal" aria-label="Tebal" aria-pressed="false">B</button>
+        <p class="tip">Klik teks untuk memilih &amp; menggeser. Klik dua kali untuk mengedit.</p>
       </div>
 
       <div class="ctl">
@@ -137,21 +142,41 @@
       </div>
     </aside>
 
-    <div class="paper">
-      <canvas id="cv" width="1200" height="750"></canvas>
-      <canvas id="ov" width="1200" height="750"></canvas>
-      <div id="cursors"></div>
-      <input id="txtIn" class="txt" maxlength="120" autocomplete="off" aria-label="Ketik teks lalu tekan Enter" style="display:none">
+    <div class="cwrap">
+      <div class="paper" id="paper">
+        <div id="zoomer">
+          <canvas id="cv" width="1200" height="750"></canvas>
+          <canvas id="ov" width="1200" height="750"></canvas>
+          <div id="cursors"></div>
+          <input id="txtIn" class="txt" maxlength="120" autocomplete="off" aria-label="Ketik teks lalu tekan Enter" style="display:none">
+        </div>
+      </div>
+      <div class="zoomctl" role="group" aria-label="Zoom kanvas">
+        <button id="zOut" title="Perkecil (-)" aria-label="Perkecil">&minus;</button>
+        <button id="zoomPct" title="Kembali ke 100% (0)">100%</button>
+        <button id="zIn" title="Perbesar (+)" aria-label="Perbesar">+</button>
+      </div>
     </div>
   </div>
 
-  <section class="test">
-    <button id="btnLat">Uji latensi (30x)</button>
-    <button id="btnHash">Cek konsistensi kanvas</button>
+  <dialog id="dlgSet" aria-labelledby="setTtl"><div class="dbox">
+    <div class="dhead"><h2 id="setTtl">Pengaturan</h2><button id="setClose" class="ibtn" aria-label="Tutup"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <h3>Tampilan</h3>
+    <label class="sw"><input type="checkbox" id="optDark" role="switch"><span class="trk"></span><span>Mode gelap</span></label>
+    <h3>Pengujian</h3>
+    <p class="hint">Ukur performa sinkronisasi dengan pemain lain di ruang ini.</p>
+    <div class="drow"><button id="btnLat">Uji latensi (30x)</button><button id="btnHash">Cek konsistensi kanvas</button></div>
     <pre id="log" aria-live="polite">Hasil pengujian muncul di sini.</pre>
-  </section>
+  </div></dialog>
+
+  <dialog id="dlgLeave" aria-labelledby="lvTtl"><div class="dbox">
+    <h2 id="lvTtl">Keluar dari ruang?</h2>
+    <p id="leaveMsg" class="hint"></p>
+    <div class="drow"><button id="leaveNo">Tidak</button><button id="leaveYes" class="main">Ya, keluar</button></div>
+  </div></dialog>
 </main>
+<div id="toast" class="toast" role="status"></div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

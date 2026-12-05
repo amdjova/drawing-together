@@ -44,7 +44,7 @@ function joinRoom(socket, room, name, cb) {
     id: socket.id,
     name: String(name || '').trim().slice(0, 16) || 'Tamu',
     color: PALETTE.find((c) => !used.has(c)) || PALETTE[0], // warna kursor
-    tool: 'pensil',
+    tool: 'siap',
   };
   room.players.set(socket.id, player);
   socket.join(room.code);
@@ -134,6 +134,36 @@ io.on('connection', (socket) => {
     } else return;
     pushOp(r, op);
     socket.to(r.code).emit('add_op', op);
+  });
+
+  // mengubah teks yang sudah ada: geser, ubah ukuran, atau ubah isi (isi kosong = hapus teks)
+  socket.on('update_op', (d) => {
+    const r = R(); if (!r || !d) return;
+    const op = findOp(r, d.id); if (!op || op.type !== 'text') return;
+    if (typeof d.text === 'string') {
+      const t = d.text.slice(0, 120);
+      if (!t.trim()) { r.ops.splice(r.ops.indexOf(op), 1); io.to(r.code).emit('undo', { id: op.id }); return; }
+      op.text = t;
+    }
+    if (d.x !== undefined) op.x = num(d.x, 0, CANVAS_W);
+    if (d.y !== undefined) op.y = num(d.y, 0, CANVAS_H);
+    if (d.size !== undefined) op.size = num(d.size, 6, 300);
+    socket.to(r.code).emit('update_op', { id: op.id, text: op.text, x: op.x, y: op.y, size: op.size });
+  });
+
+  // pemilik teks boleh menggeser, mengubah ukuran, mengedit, dan menghapus teksnya
+  socket.on('update_op', (d) => {
+    const r = R(); if (!r || !d) return;
+    const o = findOp(r, String(d.id)); if (!o || o.pid !== socket.id || o.type !== 'text') return;
+    const t = String(d.text || '').slice(0, 120); if (t) o.text = t;
+    o.x = num(d.x, 0, CANVAS_W); o.y = num(d.y, 0, CANVAS_H); o.size = num(d.size, 1, 200);
+    o.color = hex(d.color); o.bold = !!d.bold; if (FONTS.includes(d.font)) o.font = d.font;
+    socket.to(r.code).emit('update_op', { id: o.id, x: o.x, y: o.y, size: o.size, color: o.color, bold: o.bold, font: o.font, text: o.text });
+  });
+  socket.on('remove_op', (d) => {
+    const r = R(); if (!r || !d) return;
+    const i = r.ops.findIndex((o) => o.id === String(d.id) && o.pid === socket.id); if (i < 0) return;
+    r.ops.splice(i, 1); socket.to(r.code).emit('remove_op', { id: String(d.id) });
   });
 
   socket.on('undo', () => {            // membatalkan goresan terakhir milik pemain ini
