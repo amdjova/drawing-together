@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corat-Coret</title>
 <script>try{var t=localStorage.getItem("cc_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <!-- Gambar yang dipakai ulang lewat <use href="#...">. Bagian berwarna memakai var(--c). -->
@@ -76,6 +76,7 @@
 
   <div class="stage">
     <!-- Bilah kategori (kiri). Awalnya tidak ada yang aktif: tekan salah satu untuk mulai. -->
+    <div class="rail">
     <nav id="side" class="side" aria-label="Kategori alat">
       <button class="si" data-cat="draw" title="Gambar" aria-label="Gambar">
         <svg viewBox="0 0 24 24"><g class="pen"><path d="M4.5 16.5L15.5 5.5l3.5 3.5L8 20l-4.2.9z" fill="#ff4d5e"/><path d="M14 7l3.5 3.5" stroke="#fff" stroke-width="1.4"/></g><path d="M3 22c1.5-1.8 2.5.8 4 0" fill="none" stroke="#ff4d5e" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -90,6 +91,13 @@
         <svg viewBox="0 0 24 24"><path class="tt" d="M5 5h14v4h-2V7h-4v10h2.5v2h-7v-2H11V7H7v2H5z" fill="#9b30ff"/></svg>
       </button>
     </nav>
+    <!-- Kontrol zoom: kotak terpisah di bawah bilah alat -->
+    <div class="zoombox" role="group" aria-label="Zoom kanvas">
+      <button id="zIn" title="Perbesar (+)" aria-label="Perbesar">+</button>
+      <button id="zoomPct" title="Kembali ke 100% (0)">100%</button>
+      <button id="zOut" title="Perkecil (-)" aria-label="Perkecil">&minus;</button>
+    </div>
+    </div>
 
     <!-- Panel pilihan: muncul setelah kategori ditekan -->
     <aside id="fly" class="fly" aria-label="Pilihan alat" hidden>
@@ -151,11 +159,6 @@
           <input id="txtIn" class="txt" maxlength="120" autocomplete="off" aria-label="Ketik teks lalu tekan Enter" style="display:none">
         </div>
       </div>
-      <div class="zoomctl" role="group" aria-label="Zoom kanvas">
-        <button id="zOut" title="Perkecil (-)" aria-label="Perkecil">&minus;</button>
-        <button id="zoomPct" title="Kembali ke 100% (0)">100%</button>
-        <button id="zIn" title="Perbesar (+)" aria-label="Perbesar">+</button>
-      </div>
     </div>
   </div>
 
@@ -177,6 +180,6 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

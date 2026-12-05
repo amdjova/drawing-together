@@ -413,7 +413,11 @@ function togglePop(name) {
 const closePops = () => togglePop(null);
 $('btnColor').onclick = () => togglePop('color');
 $('btnSize').onclick = () => togglePop('size');
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pop, #btnColor, #btnSize')) closePops(); });
+const closeFly = () => { fly.hidden = true; closePops(); };   // alat tetap aktif, hanya panelnya yang tertutup
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('.fly, .side')) closeFly();                 // klik ruang kosong atau mulai menggambar
+  else if (!e.target.closest('.pop, #btnColor, #btnSize')) closePops();
+});
 
 function updatePreview() { // lingkaran = tebal garis asli di layar (ikut zoom); untuk teks berupa contoh "Aa"
   if ($('popSize').hidden) return;
@@ -460,7 +464,7 @@ function leaveRoom() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closePops();
+  if (e.key === 'Escape') closeFly();
   if (!me || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea,dialog'))) return;
   if (e.key === '+' || e.key === '=') setZoom(zoom * 1.25);
   else if (e.key === '-' || e.key === '_') setZoom(zoom / 1.25);

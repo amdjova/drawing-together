@@ -24,7 +24,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .err{color:#e5484d;min-height:22px;margin:10px 0 0;font-size:14px}
 
 /* ruang */
-.room{max-width:1280px;margin:0 auto;padding:12px}
+.room{width:fit-content;max-width:100%;margin:0 auto;padding:12px}
 .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .top button{padding:7px 9px}
 .grow{flex:1}
@@ -37,8 +37,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .lbl{font-size:14px;font-weight:700}
 .lbl:empty{display:none}
 
-.stage{position:relative;display:flex;gap:14px;align-items:flex-start}
-.cwrap{position:relative;flex:1;min-width:0;border:2px solid var(--line);border-radius:6px;box-shadow:8px 8px 0 var(--line);overflow:hidden;background:var(--viewbg)}
+.stage{position:relative;display:flex;gap:14px;align-items:flex-start;width:fit-content;max-width:100%;margin:0 auto}
+.rail{flex:none;display:flex;flex-direction:column;gap:12px}
+.cwrap{position:relative;flex:none;width:min(calc(100vw - 130px),calc((100vh - 125px)*1.6),1500px);border:2px solid var(--line);border-radius:6px;box-shadow:8px 8px 0 var(--line);overflow:hidden;background:var(--viewbg)}
 .paper{position:relative;aspect-ratio:8/5;overflow:hidden;touch-action:none}
 .paper.zoomed{overflow:auto}
 #zoomer{position:relative;width:100%;margin:0 auto;background:#fff;touch-action:none}
@@ -46,10 +47,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;touch-action:none;c
 #ov,#cursors{position:absolute;inset:0;pointer-events:none}
 .cur{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #1c1b33}
 .txt{position:absolute;z-index:6;width:auto;min-width:120px;max-width:80%;padding:0;margin:0;border:1.5px dashed #3a37d4;border-radius:3px;background:rgba(255,255,255,.75);color:#000;line-height:1.15;outline:0}
-.zoomctl{position:absolute;right:18px;bottom:18px;z-index:8;display:flex;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px var(--shadow)}
-.zoomctl button{border:0;border-radius:0;padding:6px 11px;font-weight:700;background:none}
-.zoomctl button:hover{background:var(--sun)}
-#zoomPct{min-width:58px;font-size:14px;font-variant-numeric:tabular-nums}
+
+/* kotak zoom (di bawah bilah alat) */
+.zoombox{width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;background:var(--card);border-radius:20px;box-shadow:0 8px 28px var(--shadow)}
+.zoombox button{width:50px;height:38px;padding:0;border:0;border-radius:12px;background:none;font-weight:700;font-size:20px;transition:transform .16s,background .16s}
+.zoombox button:hover{transform:scale(1.1)}
+#zoomPct{font-size:13px;font-variant-numeric:tabular-nums}
 
 /* bilah kategori */
 .side{position:relative;flex:none;width:64px;display:flex;flex-direction:column;gap:6px;padding:10px 7px;background:var(--card);border-radius:24px;box-shadow:0 8px 28px var(--shadow);z-index:16}
@@ -141,8 +144,12 @@ dialog[open]{animation:flyin .18s ease-out}
 .toast{position:fixed;left:50%;bottom:22px;z-index:50;max-width:90vw;padding:9px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;opacity:0;transform:translate(-50%,16px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+@supports (height:100dvh){.cwrap{width:min(calc(100vw - 130px),calc((100dvh - 125px)*1.6),1500px)}}
 @media (max-width:760px){
-  .stage{flex-direction:column;align-items:stretch}
+  .room{width:100%}
+  .stage{flex-direction:column;align-items:stretch;width:100%}
+  .rail{flex-direction:row;justify-content:center;align-items:stretch;gap:10px}
+  .zoombox{width:auto;flex-direction:row;padding:6px 10px;border-radius:20px}
   .cwrap{flex:none;width:100%}
   .side{width:auto;flex-direction:row;justify-content:center;border-radius:20px}
   .fly{position:static;width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:12px;border-radius:20px}
